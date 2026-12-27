@@ -1,4 +1,5 @@
-import { audit } from "../audit";
+import { audit } from "../../audit";
+import type { GateDecision } from "../types";
 
 const approvalRequired = new Set([
   "payment",
@@ -7,12 +8,8 @@ const approvalRequired = new Set([
   "external_api_write",
 ]);
 
-export function evaluateGate(
-  instanceId: string,
-  actionType: string,
-  explicitlyApproved = false,
-) {
-  const decision = approvalRequired.has(actionType)
+export function evaluateGate(instanceId: string, actionType: string, explicitlyApproved = false): GateDecision {
+  const decision: GateDecision = approvalRequired.has(actionType)
     ? explicitlyApproved
       ? "approved"
       : "denied"
