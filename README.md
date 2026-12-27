@@ -21,6 +21,15 @@ This Bun + Hono API creates one E2B sandbox per instance. OpenClaw runs under No
 
 The E2B project must have permission and billing available to build templates and create sandboxes. Set `E2B_TEMPLATE_ID` to the alias used when building if you change it.
 
+## Code layout
+
+- `api/routes/` maps HTTP paths to controllers.
+- `api/controllers/` validates request input with Zod `safeParse` and shapes HTTP responses.
+- `api/services/` owns instance lifecycle, Gateway calls, and approval decisions.
+- `api/app.ts` composes Hono; `api/index.ts` starts the local server.
+- `api/types.ts` exports request and domain types; `audit/` owns SQLite.
+- `sandbox-template/` defines the Node/OpenClaw image and startup scripts.
+
 ## Environment
 
 | Variable | Required | Purpose |
