@@ -15,7 +15,7 @@ openclaw onboard \
   --skip-channels --skip-skills --skip-hooks --skip-search --skip-ui \
   --no-install-daemon
 
-openclaw models set openrouter/free
+openclaw models set nvidia/nemotron-3.5-super-vl:free
 openclaw models fallbacks add groq/openai/gpt-oss-120b
 openclaw config set browser.enabled false
 openclaw config set plugins.entries.browser.enabled false

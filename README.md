@@ -1,6 +1,6 @@
 # OpenClaw per-user sandbox API
 
-This Bun + Hono API creates one E2B sandbox per instance. OpenClaw runs under Node.js 24.24.0 inside each E2B microVM; the API uses the E2B SDK for creation, status, and teardown. The template installs `openclaw@latest` once when built. OpenRouter's free model router is primary (`openrouter/free`); Groq is the fallback (`groq/openai/gpt-oss-120b`).
+This Bun + Hono API creates one E2B sandbox per instance. OpenClaw runs under Node.js 24.24.0 inside each E2B microVM; the API uses the E2B SDK for creation, status, and teardown. The template installs `openclaw@latest` once when built. OpenRouter's free model router is primary (`nvidia/nemotron-3.5-super-vl:free`); Groq is the fallback (`groq/openai/gpt-oss-120b`).
 
 ## Setup
 
