@@ -8,7 +8,11 @@ const approvalRequired = new Set([
   "external_api_write",
 ]);
 
-export function evaluateGate(instanceId: string, actionType: string, explicitlyApproved = false): GateDecision {
+export function evaluateGate(
+  instanceId: string,
+  actionType: string,
+  explicitlyApproved = false,
+): GateDecision {
   const decision: GateDecision = approvalRequired.has(actionType)
     ? explicitlyApproved
       ? "approved"

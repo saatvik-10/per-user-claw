@@ -40,23 +40,36 @@ export function audit(
   db.query(
     `INSERT INTO audit(timestamp, instance_id, source, action_type, detail, outcome)
      VALUES (?, ?, ?, ?, ?, ?)`,
-  ).run(new Date().toISOString(), instanceId, source, actionType, JSON.stringify(detail), outcome);
+  ).run(
+    new Date().toISOString(),
+    instanceId,
+    source,
+    actionType,
+    JSON.stringify(detail),
+    outcome,
+  );
 }
 
 export function getAudit(instanceId: string) {
   return db
-    .query<{
-      id: number;
-      timestamp: string;
-      instance_id: string;
-      source: AuditSource;
-      action_type: string;
-      detail: string;
-      outcome: AuditOutcome;
-    }, [string]>(
+    .query<
+      {
+        id: number;
+        timestamp: string;
+        instance_id: string;
+        source: AuditSource;
+        action_type: string;
+        detail: string;
+        outcome: AuditOutcome;
+      },
+      [string]
+    >(
       `SELECT id, timestamp, instance_id, source, action_type, detail, outcome
        FROM audit WHERE instance_id = ? ORDER BY id`,
     )
     .all(instanceId)
-    .map((row) => ({ ...row, detail: JSON.parse(row.detail) as Record<string, unknown> }));
+    .map((row) => ({
+      ...row,
+      detail: JSON.parse(row.detail) as Record<string, unknown>,
+    }));
 }

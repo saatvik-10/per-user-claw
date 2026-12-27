@@ -3,7 +3,12 @@ import { Sandbox, type Sandbox as E2BSandbox } from "e2b";
 import { audit, db } from "../../audit";
 import { ApiError } from "../errors";
 import type { InstanceRow } from "../types";
-import { gatewayHealth, gatewayPort, gatewayToken, gatewayUrl } from "./gateway.service";
+import {
+  gatewayHealth,
+  gatewayPort,
+  gatewayToken,
+  gatewayUrl,
+} from "./gateway.service";
 
 const templateId = process.env.E2B_TEMPLATE_ID ?? "agentropic-openclaw-node24";
 const timeoutMs = Number(process.env.SANDBOX_TIMEOUT_MS ?? 1_800_000);
@@ -20,14 +25,27 @@ export function getInstance(id: string) {
 }
 
 export async function createInstance() {
-  if (!process.env.OPENROUTER_API_KEY) throw new ApiError(503, "OPENROUTER_API_KEY is not configured");
-  if (!process.env.E2B_API_KEY) throw new ApiError(503, "E2B_API_KEY is not configured");
+  if (!process.env.OPENROUTER_API_KEY)
+    throw new ApiError(503, "OPENROUTER_API_KEY is not configured");
+  if (!process.env.E2B_API_KEY)
+    throw new ApiError(503, "E2B_API_KEY is not configured");
   const tokenSecret = process.env.GATEWAY_TOKEN_SECRET;
   if (!tokenSecret || tokenSecret.length < 32) {
-    throw new ApiError(503, "GATEWAY_TOKEN_SECRET must contain at least 32 characters");
+    throw new ApiError(
+      503,
+      "GATEWAY_TOKEN_SECRET must contain at least 32 characters",
+    );
   }
-  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 60_000 || !Number.isSafeInteger(maxInstances) || maxInstances < 1) {
-    throw new ApiError(500, "Invalid sandbox timeout or concurrency configuration");
+  if (
+    !Number.isSafeInteger(timeoutMs) ||
+    timeoutMs < 60_000 ||
+    !Number.isSafeInteger(maxInstances) ||
+    maxInstances < 1
+  ) {
+    throw new ApiError(
+      500,
+      "Invalid sandbox timeout or concurrency configuration",
+    );
   }
 
   const id = randomUUID();
@@ -39,7 +57,9 @@ export async function createInstance() {
       )
       .get()!.count;
     if (active >= maxInstances) return false;
-    db.query("INSERT INTO instances(id, created_at, status) VALUES (?, ?, 'creating')").run(id, createdAt);
+    db.query(
+      "INSERT INTO instances(id, created_at, status) VALUES (?, ?, 'creating')",
+    ).run(id, createdAt);
     return true;
   });
   if (!reserve()) throw new ApiError(429, "Concurrent instance limit reached");
@@ -52,7 +72,9 @@ export async function createInstance() {
       metadata: { instanceId: id },
       envs: {
         OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY,
-        ...(process.env.GROQ_API_KEY ? { GROQ_API_KEY: process.env.GROQ_API_KEY } : {}),
+        ...(process.env.GROQ_API_KEY
+          ? { GROQ_API_KEY: process.env.GROQ_API_KEY }
+          : {}),
         OPENCLAW_GATEWAY_TOKEN: gatewayToken(id),
       },
       network: {
@@ -62,16 +84,38 @@ export async function createInstance() {
     });
 
     const host = sandbox.getHost(gatewayPort);
-    db.query("UPDATE instances SET sandbox_id = ?, gateway_host = ?, status = 'running' WHERE id = ?")
-      .run(sandbox.sandboxId, host, id);
-    audit(id, "lifecycle", "started", { sandboxId: sandbox.sandboxId }, "allowed");
+    db.query(
+      "UPDATE instances SET sandbox_id = ?, gateway_host = ?, status = 'running' WHERE id = ?",
+    ).run(sandbox.sandboxId, host, id);
+    audit(
+      id,
+      "lifecycle",
+      "started",
+      { sandboxId: sandbox.sandboxId },
+      "allowed",
+    );
 
     try {
-      const probe = await sandbox.commands.run("/usr/local/bin/network-policy-probe.sh", { timeoutMs: 8_000 });
+      const probe = await sandbox.commands.run(
+        "/usr/local/bin/network-policy-probe.sh",
+        { timeoutMs: 8_000 },
+      );
       const result = probe.stdout.trim();
-      audit(id, "network", "egress_probe", { target: "example.com", result }, result === "EGRESS_BLOCKED" ? "blocked" : "allowed");
+      audit(
+        id,
+        "network",
+        "egress_probe",
+        { target: "example.com", result },
+        result === "EGRESS_BLOCKED" ? "blocked" : "allowed",
+      );
     } catch (error) {
-      audit(id, "network", "egress_probe", { target: "example.com", error: String(error) }, "error");
+      audit(
+        id,
+        "network",
+        "egress_probe",
+        { target: "example.com", error: String(error) },
+        "error",
+      );
     }
 
     return {
@@ -91,7 +135,11 @@ export async function createInstance() {
 export async function getInstanceStatus(id: string) {
   const instance = getInstance(id);
   if (!instance.sandbox_id || !instance.gateway_host) {
-    return { id: instance.id, status: instance.status, createdAt: instance.created_at };
+    return {
+      id: instance.id,
+      status: instance.status,
+      createdAt: instance.created_at,
+    };
   }
   try {
     const sandbox = await Sandbox.connect(instance.sandbox_id);
@@ -103,7 +151,13 @@ export async function getInstanceStatus(id: string) {
       createdAt: instance.created_at,
     };
   } catch (error) {
-    audit(instance.id, "lifecycle", "health_check", { error: String(error) }, "error");
+    audit(
+      instance.id,
+      "lifecycle",
+      "health_check",
+      { error: String(error) },
+      "error",
+    );
     return { id: instance.id, status: "unavailable", gatewayHealthy: false };
   }
 }
@@ -114,7 +168,13 @@ export async function deleteInstance(id: string) {
     try {
       await (await Sandbox.connect(instance.sandbox_id)).kill();
     } catch (error) {
-      audit(instance.id, "lifecycle", "delete_failed", { error: String(error) }, "error");
+      audit(
+        instance.id,
+        "lifecycle",
+        "delete_failed",
+        { error: String(error) },
+        "error",
+      );
       throw new ApiError(502, "E2B sandbox teardown failed");
     }
   }

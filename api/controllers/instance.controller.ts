@@ -3,9 +3,18 @@ import type { ZodType } from "zod";
 import { getAudit } from "../../audit";
 import { ApiError } from "../errors";
 import { evaluateGate } from "../services/gate.service";
-import { createInstance, deleteInstance, getInstance, getInstanceStatus } from "../services/instance.service";
+import {
+  createInstance,
+  deleteInstance,
+  getInstance,
+  getInstanceStatus,
+} from "../services/instance.service";
 import { sendMessage } from "../services/gateway.service";
-import { gateRequestSchema, instanceIdSchema, messageRequestSchema } from "../validators";
+import {
+  gateRequestSchema,
+  instanceIdSchema,
+  messageRequestSchema,
+} from "../validators";
 
 function instanceId(c: Context) {
   const parsed = instanceIdSchema.safeParse(c.req.param("id"));
@@ -21,13 +30,15 @@ async function parseJson<T>(c: Context, schema: ZodType<T>): Promise<T> {
     throw new ApiError(400, "Expected a JSON body");
   }
   const parsed = schema.safeParse(body);
-  if (!parsed.success) throw new ApiError(400, "Invalid request body", parsed.error.issues);
+  if (!parsed.success)
+    throw new ApiError(400, "Invalid request body", parsed.error.issues);
   return parsed.data;
 }
 
 export const create = async (c: Context) => c.json(await createInstance(), 201);
 
-export const status = async (c: Context) => c.json(await getInstanceStatus(instanceId(c)));
+export const status = async (c: Context) =>
+  c.json(await getInstanceStatus(instanceId(c)));
 
 export const message = async (c: Context) => {
   const id = instanceId(c);
@@ -48,4 +59,5 @@ export const auditLog = (c: Context) => {
   return c.json({ instanceId: instance.id, events: getAudit(instance.id) });
 };
 
-export const remove = async (c: Context) => c.json(await deleteInstance(instanceId(c)));
+export const remove = async (c: Context) =>
+  c.json(await deleteInstance(instanceId(c)));

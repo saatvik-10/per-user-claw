@@ -1,5 +1,12 @@
 import { Hono } from "hono";
-import { auditLog, create, message, remove, simulateAction, status } from "../controllers/instance.controller";
+import {
+  auditLog,
+  create,
+  message,
+  remove,
+  simulateAction,
+  status,
+} from "../controllers/instance.controller";
 
 export const instanceRoutes = new Hono();
 

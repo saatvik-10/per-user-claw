@@ -32,18 +32,18 @@ The E2B project must have permission and billing available to build templates an
 
 ## Environment
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `E2B_API_KEY` | yes | Build and manage E2B sandboxes |
-| `OPENROUTER_API_KEY` | yes | Primary model key, injected into each sandbox environment |
-| `GROQ_API_KEY` | for fallback | Groq fallback key, injected into each sandbox environment |
-| `GATEWAY_TOKEN_SECRET` | yes | Backend HMAC secret used to derive per-instance Gateway tokens |
-| `E2B_TEMPLATE_ID` | no | Template alias; defaults to `agentropic-openclaw-node24` |
-| `SANDBOX_TIMEOUT_MS` | no | Per-sandbox lifetime; defaults to 30 minutes |
-| `MAX_CONCURRENT_INSTANCES` | no | Global active instance cap; defaults to 2 |
-| `MESSAGE_TIMEOUT_MS` | no | Gateway response deadline; defaults to 120 seconds |
-| `AUDIT_DB_PATH` | no | SQLite file path; defaults to `./audit.sqlite` |
-| `PORT` | no | API port; defaults to 3000 |
+| Variable                   | Required     | Purpose                                                        |
+| -------------------------- | ------------ | -------------------------------------------------------------- |
+| `E2B_API_KEY`              | yes          | Build and manage E2B sandboxes                                 |
+| `OPENROUTER_API_KEY`       | yes          | Primary model key, injected into each sandbox environment      |
+| `GROQ_API_KEY`             | for fallback | Groq fallback key, injected into each sandbox environment      |
+| `GATEWAY_TOKEN_SECRET`     | yes          | Backend HMAC secret used to derive per-instance Gateway tokens |
+| `E2B_TEMPLATE_ID`          | no           | Template alias; defaults to `agentropic-openclaw-node24`       |
+| `SANDBOX_TIMEOUT_MS`       | no           | Per-sandbox lifetime; defaults to 30 minutes                   |
+| `MAX_CONCURRENT_INSTANCES` | no           | Global active instance cap; defaults to 2                      |
+| `MESSAGE_TIMEOUT_MS`       | no           | Gateway response deadline; defaults to 120 seconds             |
+| `AUDIT_DB_PATH`            | no           | SQLite file path; defaults to `./audit.sqlite`                 |
+| `PORT`                     | no           | API port; defaults to 3000                                     |
 
 ## API
 
