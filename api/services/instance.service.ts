@@ -195,6 +195,13 @@ export async function createInstance() {
 
 export async function getInstanceStatus(id: string) {
   const instance = getInstance(id);
+  if ((instance.status as string) === "deleted") {
+    return {
+      id: instance.id,
+      status: "deleted" as const,
+      createdAt: instance.created_at,
+    };
+  }
   if (!instance.sandbox_id || !instance.gateway_host) {
     return {
       id: instance.id,
@@ -240,6 +247,8 @@ export async function deleteInstance(id: string) {
     }
   }
   audit(instance.id, "lifecycle", "deleted", {}, "allowed");
-  db.query("DELETE FROM instances WHERE id = ?").run(instance.id);
+  db.query("UPDATE instances SET status = 'deleted' WHERE id = ?").run(
+    instance.id,
+  );
   return { id: instance.id, status: "deleted" as const };
 }
