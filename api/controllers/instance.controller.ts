@@ -10,10 +10,12 @@ import {
   getInstanceStatus,
 } from "../services/instance.service";
 import { sendMessage } from "../services/gateway.service";
+import { approveInstall } from "../services/package-install.service";
 import {
   gateRequestSchema,
   instanceIdSchema,
   messageRequestSchema,
+  packageInstallRequestSchema,
 } from "../validators";
 
 function instanceId(c: Context) {
@@ -52,6 +54,12 @@ export const simulateAction = async (c: Context) => {
   const input = await parseJson(c, gateRequestSchema);
   const decision = evaluateGate(id, input.actionType, input.approved === true);
   return c.json({ simulated: true, actionType: input.actionType, decision });
+};
+
+export const installPackage = async (c: Context) => {
+  const id = instanceId(c);
+  const input = await parseJson(c, packageInstallRequestSchema);
+  return c.json(await approveInstall(id, input.package, input.approved));
 };
 
 export const auditLog = (c: Context) => {
