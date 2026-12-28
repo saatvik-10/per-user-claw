@@ -1,14 +1,14 @@
-import { Template, waitForPort } from "e2b";
+import { Template } from "e2b";
 
 export const template = Template()
   .fromImage("node:24.24.0-bookworm-slim")
-  .runCmd("npm install --global openclaw@latest")
-  .copy("./sandbox-template/startup.sh", "/usr/local/bin/openclaw-startup.sh")
-  .copy(
-    "./sandbox-template/network-policy.sh",
-    "/usr/local/bin/network-policy-probe.sh",
-  )
+  .setUser("root")
   .runCmd(
-    "chmod 0755 /usr/local/bin/openclaw-startup.sh /usr/local/bin/network-policy-probe.sh",
+    "npm install --global --allow-scripts=openclaw,esbuild,protobufjs openclaw@latest",
   )
-  .setStartCmd("/usr/local/bin/openclaw-startup.sh", waitForPort(18789));
+  .copy("./startup.sh", "/usr/local/bin/openclaw-startup.sh")
+  .copy("./network-policy.sh", "/usr/local/bin/network-policy-probe.sh")
+  .runCmd(
+    "chmod 0755 /usr/local/bin/openclaw-startup.sh /usr/local/bin/network-policy-probe.sh && chmod -R go-w /usr/local/lib/node_modules",
+  )
+  .setUser("user");
