@@ -15,6 +15,11 @@ export const messageRequestSchema = z.object({
 });
 
 export const gateRequestSchema = z.object({
-  actionType: z.string().min(1).max(80),
-  approved: z.boolean().optional(),
+  actionType: z.string().trim().min(1),
+  approved: z.boolean(),
+});
+
+export const packageInstallRequestSchema = z.object({
+  package: z.string().regex(/^[a-z0-9][a-z0-9+.-]*$/, "Invalid package name"),
+  approved: z.boolean(),
 });
