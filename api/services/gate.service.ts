@@ -6,6 +6,7 @@ const approvalRequired = new Set([
   "email_send",
   "file_delete",
   "external_api_write",
+  "package_install",
 ]);
 
 export function evaluateGate(
